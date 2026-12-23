@@ -1,0 +1,4 @@
+__pycache__/
+
+# Reports you generate yourself may contain real IPs and usernames
+incident_report.md

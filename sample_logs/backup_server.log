@@ -1,0 +1,8 @@
+Dec 23 02:00:00 server sshd[900]: Failed password for backup from 192.0.2.50 port 40100 ssh2
+Dec 23 02:00:30 server sshd[901]: Failed password for backup from 192.0.2.50 port 40101 ssh2
+Dec 23 02:01:00 server sshd[902]: Failed password for backup from 192.0.2.50 port 40102 ssh2
+Dec 23 02:01:30 server sshd[903]: Failed password for backup from 192.0.2.50 port 40103 ssh2
+Dec 23 02:02:00 server sshd[904]: Failed password for backup from 192.0.2.50 port 40104 ssh2
+Dec 23 02:02:30 server sshd[905]: Failed password for backup from 192.0.2.50 port 40105 ssh2
+Dec 23 02:03:00 server sshd[906]: Failed password for backup from 192.0.2.50 port 40106 ssh2
+Dec 23 02:03:30 server sshd[907]: Failed password for backup from 192.0.2.50 port 40107 ssh2
