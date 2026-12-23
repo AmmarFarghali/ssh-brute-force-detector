@@ -59,6 +59,16 @@ python detector.py sample_logs/backup_server.log --trust 192.0.2.50
 
 Run the tests with `python -m unittest -v`.
 
+## Tested on a real server
+
+I set up an Ubuntu 26.04 server in VirtualBox and attacked it myself over SSH: 6 wrong passwords, then a successful login. The first run found **0 logins**, because newer Ubuntu versions write dates as `2026-12-23T17:17:21` and the parser only knew `Dec 23 17:17:21`. After I added the new format, the tool raised a CRITICAL alert.
+
+The log lines are in [sample_logs/real_attack.log](sample_logs/real_attack.log), and a test checks them:
+
+```
+python detector.py sample_logs/real_attack.log
+```
+
 ## Design choices
 
 - **The threshold is a trade-off.** The default is 5 failures in 10 minutes. Raising it to 6 made the tool miss the attacker in the sample log who actually got in.
@@ -68,8 +78,8 @@ Run the tests with `python -m unittest -v`.
 
 ## Limitations
 
-- Tested on sample logs written for this project, not yet on a live server.
-- Reads the traditional log date format (`Dec 23 09:15:02`), not the newer ISO format. That format has no year, so the current year is assumed.
+- The real-server test was one small attack that I ran by hand in a lab, not production traffic.
+- The older log date format (`Dec 23 09:15:02`) has no year, so the current year is assumed.
 - Attacks that are very slow, or spread across many IPs, stay under the threshold.
 
 ## Credits

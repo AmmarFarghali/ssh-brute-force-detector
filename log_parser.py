@@ -10,12 +10,21 @@ SAMPLE_LOG = Path(__file__).parent / "sample_logs" / "auth.log"
 # Attackers choose the username, so it may contain a fake "from <ip>".
 # We match to the end of the line, so the IP we keep is the one SSH wrote last.
 LOGIN_PATTERN = re.compile(
-    r"^(?P<time>\w{3}\s+\d+ \d{2}:\d{2}:\d{2}) "           # Dec 23 09:15:02
+    r"^(?P<time>\w{3}\s+\d+ \d{2}:\d{2}:\d{2}"             # Dec 23 09:15:02, or
+    r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\S*) "           # 2026-12-23T09:15:02.123456+00:00
     r"\S+ sshd(?:-session)?\[\d+\]: "                     # server sshd[1240]:
     r"(?P<result>Failed|Accepted) \S+ for (?:invalid user )?"  # Failed password for
     r"(?P<user>.*) "                                       # root
     r"from (?P<ip>\S+) port \d+ ssh2(?:: .*)?$"            # from 203.0.113.5 port 52144 ssh2
 )
+
+
+def parse_time(text, year):
+    """Read either date format as the server's own clock time."""
+    if text[0].isdigit():
+        return datetime.fromisoformat(text).replace(microsecond=0, tzinfo=None)
+    # The older format has no year, so we have to supply it.
+    return datetime.strptime(f"{year} {text}", "%Y %b %d %H:%M:%S")
 
 
 def parse_line(line, year):
@@ -25,8 +34,7 @@ def parse_line(line, year):
         return None
 
     return {
-        # This log format has no year, so we have to supply it.
-        "time": datetime.strptime(f"{year} {match['time']}", "%Y %b %d %H:%M:%S"),
+        "time": parse_time(match["time"], year),
         "success": match["result"] == "Accepted",
         "user": match["user"],
         "ip": match["ip"],

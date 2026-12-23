@@ -50,8 +50,17 @@ class ParserTests(unittest.TestCase):
         login = parse_line(ssh_line(f"Failed password for root from {ATTACKER} port 1 ssh2", "sshd-session"), 2026)
         self.assertIsNotNone(login)
 
+    def test_reads_the_newer_date_format(self):
+        line = f"2026-12-23T17:17:21.497682+00:00 server sshd-session[1]: Failed password for root from {ATTACKER} port 1 ssh2"
+        self.assertEqual(parse_line(line, 1999)["time"], datetime(2026, 12, 23, 17, 17, 21))
+
 
 class DetectorTests(unittest.TestCase):
+    def test_real_attack_on_my_lab_server_is_critical(self):
+        alerts = find_brute_force(parse_log(SAMPLE_LOG.with_name("real_attack.log"), 2026))
+        self.assertEqual(alerts["10.0.2.2"]["severity"], "CRITICAL")
+        self.assertEqual(len(alerts["10.0.2.2"]["failures"]), 6)
+
     def test_sample_log_finds_both_attackers_and_nobody_else(self):
         alerts = find_brute_force(parse_log(SAMPLE_LOG, 2026))
         severities = {ip: alert["severity"] for ip, alert in alerts.items()}
